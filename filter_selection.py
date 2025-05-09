@@ -544,9 +544,7 @@ class FilterSelection:
         self.grid.addWidget(self.find, 0, 2)
 
         self.hbox = QtWidgets.QHBoxLayout()
-        self.hbox.addStretch(1)
         self.hbox.addWidget(self.list_scroll)
-        self.hbox.addStretch(1)
 
         self.hbox2 = QtWidgets.QHBoxLayout()
         self.hbox2.addStretch(1)
