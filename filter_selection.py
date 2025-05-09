@@ -2,13 +2,13 @@
 Script Name: Filter Selection
 Written by: Kieran Hanrahan
 
-Script Version: 2.1.1
+Script Version: 2.1.2
 Flame Version: 2025
 
 URL: http://www.github.com/khanrahan/filter-selection
 
 Creation Date: 03.07.25
-Update Date: 04.10.25
+Update Date: 05.09.25
 
 Description:
 
@@ -39,7 +39,7 @@ import flame
 from PySide6 import QtCore, QtGui, QtWidgets
 
 TITLE = 'Filter Selection'
-VERSION_INFO = (2, 1, 1)
+VERSION_INFO = (2, 1, 2)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
