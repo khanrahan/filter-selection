@@ -31,6 +31,8 @@ To Install:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
 """
 
+from typing import Any
+
 import flame
 from PySide6 import QtWidgets
 
@@ -146,11 +148,14 @@ def scope_selection_media_panel(selection: tuple) -> bool:
     return all(isinstance(item, valid_objects) for item in selection)
 
 
-def get_media_panel_custom_ui_actions() -> list[dict]:
-    """Add right click menu."""
-    return [{'name': 'Select...',
-             'actions': [{'name': 'Filter Selection',
-                          'isVisible': scope_selection_media_panel,
-                          'execute': FilterSelection,
-                          'minimumVersion': '2025.0.0.0'}]
-            }]
+def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
+    """Add right click menu item to Media Panel or Desktop."""
+    menu_name = 'Select...'
+    action = {
+        'name': 'Filter Selection',
+        'isVisible': scope_selection_media_panel,
+        'execute': FilterSelection,
+        'minimumVersion': '2025.0.0.0'
+    }
+    menu = {'name': menu_name, 'actions': [action]}
+    return [menu]
