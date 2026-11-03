@@ -220,18 +220,22 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def filter_modes(self, modes: list[str]) -> None:
         self._buttons['filter_mode'].populate_menu(modes)
 
+    def _items(self) -> list[QtWidgets.QListWidgetItem]:
+        """Return every row of the name list, hidden or not."""
+        return [
+            self.list_scroll.item(index)
+            for index in range(self.list_scroll.count())
+        ]
+
     @property
     def names(self) -> list[str]:
         """Get or set the names in the list, hidden or not.
 
         The setter replaces the list contents and sorts them.  The getter
         returns the names in the sorted order shown on screen, which is the
-        order hidden_rows expects.
+        order rows_hidden expects.
         """
-        return [
-            self.list_scroll.item(index).text()
-            for index in range(self.list_scroll.count())
-        ]
+        return [item.text() for item in self._items()]
 
     @names.setter
     def names(self, names: list[str]) -> None:
@@ -240,26 +244,19 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         self.list_scroll.sortItems()
 
     @property
-    def hidden_rows(self) -> list[bool]:
+    def rows_hidden(self) -> list[bool]:
         """Get or set which rows of the list are hidden.
 
         One bool per row, aligned with names.  True hides the row.
         """
-        return [
-            self.list_scroll.item(index).isHidden()
-            for index in range(self.list_scroll.count())
-        ]
+        return [item.isHidden() for item in self._items()]
 
-    @hidden_rows.setter
-    def hidden_rows(self, hidden: list[bool]) -> None:
-        for index, value in enumerate(hidden):
-            self.list_scroll.item(index).setHidden(value)
+    @rows_hidden.setter
+    def rows_hidden(self, hidden: list[bool]) -> None:
+        for item, value in zip(self._items(), hidden, strict=True):
+            item.setHidden(value)
 
     @property
-    def visible_names(self) -> list[str]:
+    def names_visible(self) -> list[str]:
         """Get the names of the rows that are not hidden."""
-        return [
-            self.list_scroll.item(index).text()
-            for index in range(self.list_scroll.count())
-            if not self.list_scroll.item(index).isHidden()
-        ]
+        return [item.text() for item in self._items() if not item.isHidden()]

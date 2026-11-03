@@ -109,7 +109,7 @@ class FilterSelection:
 
     def process_selection(self) -> None:
         """Deselect the items whose names are filtered out of the list."""
-        visible = set(self._windows['main'].visible_names)
+        visible = set(self._windows['main'].names_visible)
         for item, name in zip(self.selection, self.names, strict=True):
             if name not in visible:
                 item.selected = False
@@ -118,7 +118,7 @@ class FilterSelection:
         """Hide the rows of the results list that do not pass the filter."""
         main = self._windows['main']
         matches = FILTER_MODES[main.filter_mode]
-        main.hidden_rows = [not matches(main.find, name) for name in main.names]
+        main.rows_hidden = [not matches(main.find, name) for name in main.names]
 
     def _on_ok_clicked(self) -> None:
         """Handle OK button: deselect the items filtered out, then close."""
