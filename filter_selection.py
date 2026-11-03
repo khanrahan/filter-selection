@@ -43,12 +43,16 @@ VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
+FILTER_MODES = {
+    'Contains': lambda term, name: term in name,
+    'Does Not Contain': lambda term, name: term not in name,
+}
+
 
 class FilterSelection:
     """Take the selection and filter it, to create a smaller more specific selection."""
 
     FILTER_FIELDS = ('Name',)
-    FILTER_MODES = ('Contains', 'Does Not Contain')
 
     def __init__(self, selection):
         """Create instance."""
@@ -68,8 +72,9 @@ class FilterSelection:
         # Window Starting Values
         self._windows['main'].filter_fields = list(self.FILTER_FIELDS)
         self._windows['main'].filter_field = self.FILTER_FIELDS[0]
-        self._windows['main'].filter_modes = list(self.FILTER_MODES)
-        self._windows['main'].filter_mode = self.FILTER_MODES[0]
+        self._windows['main'].filter_modes = list(FILTER_MODES)
+        self._windows['main'].filter_mode = (
+            self._windows['main'].filter_modes[0])
         self._windows['main'].find = ''
         self._windows['main'].names = self.get_names()
 
@@ -113,41 +118,11 @@ class FilterSelection:
             if item.name.get_value() not in self.selection_list:
                 item.selected = False
 
-    @staticmethod
-    def filter_contains(search_term, to_be_searched):
-        """Perform a basic contains filter.
-
-        Args:
-            search_term:  A string to look for.
-            to_be_searched:  A string to search in.
-
-        Returns:
-            Bool
-        """
-        return search_term in to_be_searched
-
-    @staticmethod
-    def filter_contains_not(search_term, to_be_searched):
-        """Perform a basic does not contain filter.
-
-        Args:
-            search_term:  A string to look for.
-            to_be_searched:  A string to search in.
-
-        Returns:
-            Bool
-        """
-        return search_term not in to_be_searched
-
-    def filter_list(self, filter_method):
-        """Hide the rows of the results list that do not pass the filter.
-
-        Args:
-            filter_method:  A function that returns a bool.
-        """
+    def filter_list(self):
+        """Hide the rows of the results list that do not pass the filter."""
         main = self._windows['main']
-        main.hidden_rows = [
-            not filter_method(main.find, name) for name in main.names]
+        matches = FILTER_MODES[main.filter_mode]
+        main.hidden_rows = [not matches(main.find, name) for name in main.names]
 
     def update_selection_list(self):
         """Pass the visible names in the window back to a class attribute."""
@@ -174,10 +149,7 @@ class FilterSelection:
 
     def _find_updated(self, _text=None):
         """Execute when the Find field is updated."""
-        if self._windows['main'].filter_mode == 'Contains':
-            self.filter_list(self.filter_contains)
-        if self._windows['main'].filter_mode == 'Does Not Contain':
-            self.filter_list(self.filter_contains_not)
+        self.filter_list()
         self.update_selection_list()
 
 
