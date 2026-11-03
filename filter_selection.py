@@ -78,9 +78,9 @@ class FilterSelection:
         self._windows['main'].names = self.names
 
         # Window Signals
-        self._windows['main'].signal_find.connect(self._on_find_change)
-        self._windows['main'].signal_filter_field.connect(self._on_filter_field_change)
-        self._windows['main'].signal_filter_mode.connect(self._on_filter_mode_change)
+        self._windows['main'].signal_find.connect(self._on_filter_change)
+        self._windows['main'].signal_filter_field.connect(self._on_filter_change)
+        self._windows['main'].signal_filter_mode.connect(self._on_filter_change)
         self._windows['main'].signal_ok.connect(self._on_ok_clicked)
         self._windows['main'].signal_cancel.connect(self._on_cancel_clicked)
 
@@ -131,16 +131,8 @@ class FilterSelection:
         self._windows['main'].close()
         self._message('Cancelled!')
 
-    def _on_filter_field_change(self) -> None:
-        """Handle a new filter field: refilter the list."""
-        self._on_find_change()
-
-    def _on_filter_mode_change(self) -> None:
-        """Handle a new filter mode: refilter the list."""
-        self._on_find_change()
-
-    def _on_find_change(self, _text: str | None = None) -> None:
-        """Handle a change to the Find field: refilter the list."""
+    def _on_filter_change(self) -> None:
+        """Handle a change to the find text, field or mode: refilter."""
         self.filter_list()
 
 

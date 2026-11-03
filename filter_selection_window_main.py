@@ -35,7 +35,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         signal_cancel: Emitted when Cancel is clicked or Escape is pressed.
     """
 
-    signal_find = QtCore.Signal(str)
+    signal_find = QtCore.Signal()
     signal_filter_field = QtCore.Signal()
     signal_filter_mode = QtCore.Signal()
     signal_ok = QtCore.Signal()
@@ -72,7 +72,8 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
         self._line_edits['find'] = PyFlameLineEdit('')
-        self._line_edits['find'].textChanged.connect(self.signal_find.emit)
+        self._line_edits['find'].textChanged.connect(
+            lambda _text: self.signal_find.emit())
 
     def _init_list(self) -> None:
         """Initialize the name list widget."""
