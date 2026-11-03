@@ -59,7 +59,6 @@ class FilterSelection:
         self._message(f'Script called from {__file__}')
 
         self.selection = selection
-        self.selection_list = self.get_names()
 
         # Windows
         self._windows = {
@@ -112,9 +111,10 @@ class FilterSelection:
         return [item.name.get_value() for item in self.selection]
 
     def process_selection(self) -> None:
-        """Update the selection in Flame."""
+        """Deselect the items whose names are filtered out of the list."""
+        visible = set(self._windows['main'].visible_names)
         for item in self.selection:
-            if item.name.get_value() not in self.selection_list:
+            if item.name.get_value() not in visible:
                 item.selected = False
 
     def filter_list(self) -> None:
@@ -123,14 +123,10 @@ class FilterSelection:
         matches = FILTER_MODES[main.filter_mode]
         main.hidden_rows = [not matches(main.find, name) for name in main.names]
 
-    def update_selection_list(self) -> None:
-        """Pass the visible names in the window back to a class attribute."""
-        self.selection_list = self._windows['main'].visible_names
-
     def _on_ok_clicked(self) -> None:
-        """Handle OK button: close, then deselect the items filtered out."""
-        self._windows['main'].close()
+        """Handle OK button: deselect the items filtered out, then close."""
         self.process_selection()
+        self._windows['main'].close()
         self._message('Done!')
 
     def _on_cancel_clicked(self) -> None:
@@ -149,7 +145,6 @@ class FilterSelection:
     def _on_find_change(self, _text: str | None = None) -> None:
         """Handle a change to the Find field: refilter the list."""
         self.filter_list()
-        self.update_selection_list()
 
 
 def scope_sequence(selection: tuple) -> bool:
