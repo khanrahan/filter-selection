@@ -395,7 +395,7 @@ class FilterSelection:
         self.message(f'Script called from {__file__}')
 
         self.selection = selection
-        self.selection_list = None
+        self.selection_list = self.get_names()
 
         self.main_window()
 
