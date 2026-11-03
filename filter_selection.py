@@ -16,8 +16,8 @@ Description:
 
 Menus:
 
-    Right-click selected clips or segments on the Desktop or in the Media Panel
-    -> Select... -> Filter Selection
+    Right-click selected clips or sequences on the Desktop or in the Media
+    Panel -> Select... -> Filter Selection
 
 To Install:
 
@@ -156,7 +156,7 @@ def scope_sequence(selection: tuple) -> bool:
     """Return bool for whether selection contains only valid objects."""
     valid_objects = (
             flame.PyClip,
-            flame.PySegment,
+            flame.PySequence,
     )
 
     return all(isinstance(item, valid_objects) for item in selection)
