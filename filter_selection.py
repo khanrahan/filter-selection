@@ -136,7 +136,7 @@ class FilterSelection:
         self.filter_list()
 
 
-def scope_sequence(selection: tuple) -> bool:
+def scope_selection_media_panel(selection: tuple) -> bool:
     """Return bool for whether selection contains only valid objects."""
     valid_objects = (
             flame.PyClip,
@@ -150,7 +150,7 @@ def get_media_panel_custom_ui_actions() -> list[dict]:
     """Add right click menu."""
     return [{'name': 'Select...',
              'actions': [{'name': 'Filter Selection',
-                          'isVisible': scope_sequence,
+                          'isVisible': scope_selection_media_panel,
                           'execute': FilterSelection,
                           'minimumVersion': '2025.0.0.0'}]
             }]
