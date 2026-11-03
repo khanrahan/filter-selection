@@ -97,7 +97,6 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         )
         self._buttons['ok'] = PyFlameButton(
             'Ok', self.signal_ok.emit, button_color='blue')
-        self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
         self._buttons['cancel'] = PyFlameButton(
             'Cancel', self.signal_cancel.emit)
 
