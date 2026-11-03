@@ -33,13 +33,9 @@ To Install:
 """
 
 import flame
-from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6 import QtWidgets
 
-from filter_selection_pyflame_button import PyFlameButton
-from filter_selection_pyflame_label import PyFlameLabel
-from filter_selection_pyflame_line_edit import PyFlameLineEdit
-from filter_selection_pyflame_list_widget import PyFlameListWidget
-from filter_selection_pyflame_push_button_menu import PyFlamePushButtonMenu
+from filter_selection_window_main import WindowMain
 
 TITLE = 'Filter Selection'
 VERSION_INFO = (2, 1, 2)
@@ -51,6 +47,9 @@ MESSAGE_PREFIX = '[PYTHON]'
 class FilterSelection:
     """Take the selection and filter it, to create a smaller more specific selection."""
 
+    FILTER_FIELDS = ('Name',)
+    FILTER_MODES = ('Contains', 'Does Not Contain')
+
     def __init__(self, selection):
         """Create instance."""
         self.message(TITLE_VERSION)
@@ -59,12 +58,50 @@ class FilterSelection:
         self.selection = selection
         self.selection_list = self.get_names()
 
-        self.main_window()
+        # Windows
+        self._windows = {
+            'parent': self._get_flame_parent(),
+            'main': None,
+        }
+        self._windows['main'] = WindowMain(TITLE_VERSION, self._windows['parent'])
+
+        # Window Starting Values
+        self._windows['main'].filter_fields = list(self.FILTER_FIELDS)
+        self._windows['main'].filter_field = self.FILTER_FIELDS[0]
+        self._windows['main'].filter_modes = list(self.FILTER_MODES)
+        self._windows['main'].filter_mode = self.FILTER_MODES[0]
+        self._windows['main'].find = ''
+        self._windows['main'].names = self.get_names()
+
+        # Window Signals
+        self._windows['main'].signal_find.connect(self._find_updated)
+        self._windows['main'].signal_filter_field.connect(self._filter_button)
+        self._windows['main'].signal_filter_mode.connect(self._filter_mode_button)
+        self._windows['main'].signal_ok.connect(self._okay_button)
+        self._windows['main'].signal_cancel.connect(self._cancel_button)
+
+        self._windows['main'].show()
 
     @staticmethod
     def message(string):
         """Print message to shell window and append global MESSAGE_PREFIX."""
         print(' '.join([MESSAGE_PREFIX, string]))
+
+    @staticmethod
+    def _get_flame_parent():
+        """Get the Flame main window QtWidget for use as parent window.
+
+        Searches through all top-level Qt widgets to find the Flame main window
+        by its object name 'CF Main Window'.
+
+        Returns:
+            The Flame main window QtWidget if found, otherwise None.
+        """
+        for widget in QtWidgets.QApplication.topLevelWidgets():
+            if widget.objectName() == 'CF Main Window':
+                return widget
+        FilterSelection.message('Could not find Flame main window!')
+        return None
 
     def get_names(self):
         """Get the object names of everything that is selected."""
@@ -76,158 +113,72 @@ class FilterSelection:
             if item.name.get_value() not in self.selection_list:
                 item.selected = False
 
-    def main_window(self):
-        """Enter search terms, view results, then confirm the selection."""
+    @staticmethod
+    def filter_contains(search_term, to_be_searched):
+        """Perform a basic contains filter.
 
-        def okay_button():
-            """Close window and process the artist's selected subdirectory."""
-            self.window.close()
-            self.process_selection()
-            self.message('Done!')
+        Args:
+            search_term:  A string to look for.
+            to_be_searched:  A string to search in.
 
-        def cancel_button():
-            """Do when cancel button is pressed."""
-            self.window.close()
-            self.message('Cancelled!')
+        Returns:
+            Bool
+        """
+        return search_term in to_be_searched
 
-        def filter_button():
-            """Do when filter button is touched."""
-            find_updated()
+    @staticmethod
+    def filter_contains_not(search_term, to_be_searched):
+        """Perform a basic does not contain filter.
 
-        def filter_mode_button():
-            """Do when filter mode button is touched."""
-            find_updated()
+        Args:
+            search_term:  A string to look for.
+            to_be_searched:  A string to search in.
 
-        def filter_contains(search_term, to_be_searched):
-            """Perform a basic contains filter.
+        Returns:
+            Bool
+        """
+        return search_term not in to_be_searched
 
-            Args:
-                search_term:  A string to look for.
-                to_be_searched:  A string to search in.
+    def filter_list(self, filter_method):
+        """Hide the rows of the results list that do not pass the filter.
 
-            Returns:
-                Bool
-            """
-            return search_term in to_be_searched
+        Args:
+            filter_method:  A function that returns a bool.
+        """
+        main = self._windows['main']
+        main.hidden_rows = [
+            not filter_method(main.find, name) for name in main.names]
 
-        def filter_contains_not(search_term, to_be_searched):
-            """Perform a basic contains filter.
+    def update_selection_list(self):
+        """Pass the visible names in the window back to a class attribute."""
+        self.selection_list = self._windows['main'].visible_names
 
-            Args:
-                search_term:  A string to look for.
-                to_be_searched:  A string to search in.
+    def _okay_button(self):
+        """Close window and process the artist's selected subdirectory."""
+        self._windows['main'].close()
+        self.process_selection()
+        self.message('Done!')
 
-            Returns:
-                Bool
-            """
-            return search_term not in to_be_searched
+    def _cancel_button(self):
+        """Do when cancel button is pressed."""
+        self._windows['main'].close()
+        self.message('Cancelled!')
 
-        def filter_list(filter_method):
-            """Updates the results list when anything is typed in the Find bar.
+    def _filter_button(self):
+        """Do when filter button is touched."""
+        self._find_updated()
 
-            Args:
-                filter_method:  A function that returns a bool.
-            """
-            for num in range(self.list_scroll.count()):
-                if filter_method(self.find.text(), self.list_scroll.item(num).text()):
-                    self.list_scroll.item(num).setHidden(False)
-                else:
-                    self.list_scroll.item(num).setHidden(True)
+    def _filter_mode_button(self):
+        """Do when filter mode button is touched."""
+        self._find_updated()
 
-        def update_selection_list():
-            """Pass selection in the PySide window back to a class attribute."""
-            self.selection_list = [self.list_scroll.item(num).text() for num in
-                    range(self.list_scroll.count()) if
-                        not self.list_scroll.item(num).isHidden()]
-
-        def find_updated():
-            """Execute when the Find field is updated."""
-            if self.filter_mode_btn.text() == 'Contains':
-                filter_list(filter_contains)
-            if self.filter_mode_btn.text() == 'Does Not Contain':
-                filter_list(filter_contains_not)
-            update_selection_list()
-
-        self.window = QtWidgets.QWidget()
-
-        self.window.setMinimumSize(600, 600)
-        self.window.setStyleSheet('background-color: #272727')
-        self.window.setWindowTitle(TITLE_VERSION)
-
-        # Mac needs this to close the window
-        self.window.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-
-        # Center Window
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.window.move(
-                (resolution.width() / 2) - (self.window.frameSize().width() / 2),
-                (resolution.height() / 2) - (self.window.frameSize().height() / 2))
-
-        # Label
-        self.find_label = PyFlameLabel('Find')
-
-        # Line Edit
-        self.find = PyFlameLineEdit('')
-        self.find.textChanged.connect(find_updated)
-
-        # List Widget
-        self.list_scroll = PyFlameListWidget(self.window)
-        self.list_scroll.addItems(self.get_names())
-        self.list_scroll.sortItems()
-        self.list_scroll.itemDoubleClicked.connect(okay_button)
-
-        # Buttons
-        self.filter_btn = PyFlamePushButtonMenu(
-                'Name', ['Name'], menu_width=170, menu_action=filter_button)
-        self.filter_mode_btn = PyFlamePushButtonMenu(
-                'Contains', ['Contains', 'Does Not Contain'],
-                menu_width=130,
-                menu_action=filter_mode_button)
-        self.ok_btn = PyFlameButton('Ok', okay_button, button_color='blue')
-        self.ok_btn.setAutoDefault(True)  # doesnt make Enter key work
-
-        self.cancel_btn = PyFlameButton('Cancel', cancel_button)
-
-        # Shortcuts
-        self.shortcut_enter = QtGui.QShortcut(
-                QtGui.QKeySequence('Enter'), self.ok_btn, okay_button)
-        self.shortcut_escape = QtGui.QShortcut(
-                QtGui.QKeySequence('Escape'), self.cancel_btn, cancel_button)
-        self.shortcut_return = QtGui.QShortcut(
-                QtGui.QKeySequence('Return'), self.ok_btn, okay_button)
-
-        # Layout
-        self.grid = QtWidgets.QGridLayout()
-        self.grid.setHorizontalSpacing(10)
-        self.grid.setVerticalSpacing(10)
-
-        self.grid.addWidget(self.filter_btn, 0, 0)
-        self.grid.addWidget(self.filter_mode_btn, 0, 1)
-        self.grid.addWidget(self.find, 0, 2)
-
-        self.hbox = QtWidgets.QHBoxLayout()
-        self.hbox.addWidget(self.list_scroll)
-
-        self.hbox2 = QtWidgets.QHBoxLayout()
-        self.hbox2.addStretch(1)
-        self.hbox2.addWidget(self.cancel_btn)
-        self.hbox2.addWidget(self.ok_btn)
-
-        self.vbox = QtWidgets.QVBoxLayout()
-        self.vbox.setContentsMargins(20, 20, 20, 20)
-        self.vbox.addLayout(self.grid)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.hbox)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.hbox2)
-
-        self.window.setLayout(self.vbox)
-
-        # Inital Focus
-        self.find.setFocus()
-
-        self.window.show()
-        return self.window
+    def _find_updated(self, _text=None):
+        """Execute when the Find field is updated."""
+        if self._windows['main'].filter_mode == 'Contains':
+            self.filter_list(self.filter_contains)
+        if self._windows['main'].filter_mode == 'Does Not Contain':
+            self.filter_list(self.filter_contains_not)
+        self.update_selection_list()
 
 
 def scope_sequence(selection):
