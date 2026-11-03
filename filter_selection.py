@@ -16,9 +16,8 @@ Description:
 
 Menus:
 
-    Right-click selected items on the Desktop -> Select... -> Filter Selection
-    Right-click selected items in the Media Hub -> Select... -> Filter Selection
-    Right-click selected items in the Media Panel -> Select... -> Filter Selection
+    Right-click selected clips or segments on the Desktop or in the Media Panel
+    -> Select... -> Filter Selection
 
 To Install:
 
@@ -50,14 +49,14 @@ FILTER_MODES = {
 
 
 class FilterSelection:
-    """Take the selection and filter it, to create a smaller more specific selection."""
+    """Filter the selection down to a smaller, more specific selection."""
 
     FILTER_FIELDS = ('Name',)
 
-    def __init__(self, selection):
+    def __init__(self, selection: tuple) -> None:
         """Create instance."""
-        self.message(TITLE_VERSION)
-        self.message(f'Script called from {__file__}')
+        self._message(TITLE_VERSION)
+        self._message(f'Script called from {__file__}')
 
         self.selection = selection
         self.selection_list = self.get_names()
@@ -79,21 +78,21 @@ class FilterSelection:
         self._windows['main'].names = self.get_names()
 
         # Window Signals
-        self._windows['main'].signal_find.connect(self._find_updated)
-        self._windows['main'].signal_filter_field.connect(self._filter_button)
-        self._windows['main'].signal_filter_mode.connect(self._filter_mode_button)
-        self._windows['main'].signal_ok.connect(self._okay_button)
-        self._windows['main'].signal_cancel.connect(self._cancel_button)
+        self._windows['main'].signal_find.connect(self._on_find_change)
+        self._windows['main'].signal_filter_field.connect(self._on_filter_field_change)
+        self._windows['main'].signal_filter_mode.connect(self._on_filter_mode_change)
+        self._windows['main'].signal_ok.connect(self._on_ok_clicked)
+        self._windows['main'].signal_cancel.connect(self._on_cancel_clicked)
 
         self._windows['main'].show()
 
     @staticmethod
-    def message(string):
-        """Print message to shell window and append global MESSAGE_PREFIX."""
-        print(' '.join([MESSAGE_PREFIX, string]))
+    def _message(text: str) -> None:
+        """Print message to shell window and prepend global MESSAGE_PREFIX."""
+        print(' '.join([MESSAGE_PREFIX, text]))
 
     @staticmethod
-    def _get_flame_parent():
+    def _get_flame_parent() -> QtWidgets.QWidget | None:
         """Get the Flame main window QtWidget for use as parent window.
 
         Searches through all top-level Qt widgets to find the Flame main window
@@ -105,56 +104,56 @@ class FilterSelection:
         for widget in QtWidgets.QApplication.topLevelWidgets():
             if widget.objectName() == 'CF Main Window':
                 return widget
-        FilterSelection.message('Could not find Flame main window!')
+        FilterSelection._message('Could not find Flame main window!')
         return None
 
-    def get_names(self):
+    def get_names(self) -> list[str]:
         """Get the object names of everything that is selected."""
         return [item.name.get_value() for item in self.selection]
 
-    def process_selection(self):
+    def process_selection(self) -> None:
         """Update the selection in Flame."""
         for item in self.selection:
             if item.name.get_value() not in self.selection_list:
                 item.selected = False
 
-    def filter_list(self):
+    def filter_list(self) -> None:
         """Hide the rows of the results list that do not pass the filter."""
         main = self._windows['main']
         matches = FILTER_MODES[main.filter_mode]
         main.hidden_rows = [not matches(main.find, name) for name in main.names]
 
-    def update_selection_list(self):
+    def update_selection_list(self) -> None:
         """Pass the visible names in the window back to a class attribute."""
         self.selection_list = self._windows['main'].visible_names
 
-    def _okay_button(self):
-        """Close window and process the artist's selected subdirectory."""
+    def _on_ok_clicked(self) -> None:
+        """Handle OK button: close, then deselect the items filtered out."""
         self._windows['main'].close()
         self.process_selection()
-        self.message('Done!')
+        self._message('Done!')
 
-    def _cancel_button(self):
-        """Do when cancel button is pressed."""
+    def _on_cancel_clicked(self) -> None:
+        """Handle Cancel button: close without changing the selection."""
         self._windows['main'].close()
-        self.message('Cancelled!')
+        self._message('Cancelled!')
 
-    def _filter_button(self):
-        """Do when filter button is touched."""
-        self._find_updated()
+    def _on_filter_field_change(self) -> None:
+        """Handle a new filter field: refilter the list."""
+        self._on_find_change()
 
-    def _filter_mode_button(self):
-        """Do when filter mode button is touched."""
-        self._find_updated()
+    def _on_filter_mode_change(self) -> None:
+        """Handle a new filter mode: refilter the list."""
+        self._on_find_change()
 
-    def _find_updated(self, _text=None):
-        """Execute when the Find field is updated."""
+    def _on_find_change(self, _text: str | None = None) -> None:
+        """Handle a change to the Find field: refilter the list."""
         self.filter_list()
         self.update_selection_list()
 
 
-def scope_sequence(selection):
-    """Ensure selection only contains the objects this script is inteneded for."""
+def scope_sequence(selection: tuple) -> bool:
+    """Return bool for whether selection contains only valid objects."""
     valid_objects = (
             flame.PyClip,
             flame.PySegment,
@@ -163,7 +162,7 @@ def scope_sequence(selection):
     return all(isinstance(item, valid_objects) for item in selection)
 
 
-def get_media_panel_custom_ui_actions():
+def get_media_panel_custom_ui_actions() -> list[dict]:
     """Add right click menu."""
     return [{'name': 'Select...',
              'actions': [{'name': 'Filter Selection',
