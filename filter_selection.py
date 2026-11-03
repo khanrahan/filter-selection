@@ -59,6 +59,7 @@ class FilterSelection:
         self._message(f'Script called from {__file__}')
 
         self.selection = selection
+        self.names = [item.name.get_value() for item in selection]
 
         # Windows
         self._windows = {
@@ -74,7 +75,7 @@ class FilterSelection:
         self._windows['main'].filter_mode = (
             self._windows['main'].filter_modes[0])
         self._windows['main'].find = ''
-        self._windows['main'].names = self.get_names()
+        self._windows['main'].names = self.names
 
         # Window Signals
         self._windows['main'].signal_find.connect(self._on_find_change)
@@ -106,15 +107,11 @@ class FilterSelection:
         FilterSelection._message('Could not find Flame main window!')
         return None
 
-    def get_names(self) -> list[str]:
-        """Get the object names of everything that is selected."""
-        return [item.name.get_value() for item in self.selection]
-
     def process_selection(self) -> None:
         """Deselect the items whose names are filtered out of the list."""
         visible = set(self._windows['main'].visible_names)
-        for item in self.selection:
-            if item.name.get_value() not in visible:
+        for item, name in zip(self.selection, self.names, strict=True):
+            if name not in visible:
                 item.selected = False
 
     def filter_list(self) -> None:
