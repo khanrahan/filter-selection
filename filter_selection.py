@@ -2,13 +2,13 @@
 Script Name: Filter Selection
 Written by: Kieran Hanrahan
 
-Script Version: 2.1.2
+Script Version: 2.1.3
 Flame Version: 2025
 
 URL: http://www.github.com/khanrahan/filter-selection
 
 Creation Date: 03.07.25
-Update Date: 05.09.25
+Update Date: 12.19.26
 
 Description:
 
@@ -38,7 +38,7 @@ import flame
 from filter_selection_window_main import WindowMain
 
 TITLE = 'Filter Selection'
-VERSION_INFO = (2, 1, 2)
+VERSION_INFO = (2, 1, 3)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
