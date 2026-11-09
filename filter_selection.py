@@ -34,7 +34,6 @@ To Install:
 from typing import Any
 
 import flame
-from PySide6 import QtWidgets
 
 from filter_selection_window_main import WindowMain
 
@@ -65,9 +64,11 @@ class FilterSelection:
 
         # Windows
         self._windows = {
-            'parent': self._get_flame_parent(),
+            'parent': WindowMain.get_flame_parent(),
             'main': None,
         }
+        if self._windows['parent'] is None:
+            self._message('Could not find Flame main window!')
         self._windows['main'] = WindowMain(TITLE_VERSION, self._windows['parent'])
 
         # Window Starting Values
@@ -92,22 +93,6 @@ class FilterSelection:
     def _message(text: str) -> None:
         """Print message to shell window and prepend global MESSAGE_PREFIX."""
         print(' '.join([MESSAGE_PREFIX, text]))
-
-    @staticmethod
-    def _get_flame_parent() -> QtWidgets.QWidget | None:
-        """Get the Flame main window QtWidget for use as parent window.
-
-        Searches through all top-level Qt widgets to find the Flame main window
-        by its object name 'CF Main Window'.
-
-        Returns:
-            The Flame main window QtWidget if found, otherwise None.
-        """
-        for widget in QtWidgets.QApplication.topLevelWidgets():
-            if widget.objectName() == 'CF Main Window':
-                return widget
-        FilterSelection._message('Could not find Flame main window!')
-        return None
 
     def process_selection(self) -> None:
         """Deselect the items whose names are filtered out of the list."""
