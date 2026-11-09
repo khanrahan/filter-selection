@@ -10,7 +10,7 @@ from filter_selection_pyflame_button import PyFlameButton
 from filter_selection_pyflame_line_edit import PyFlameLineEdit
 from filter_selection_pyflame_list_widget import PyFlameListWidget
 from filter_selection_pyflame_push_button_menu import PyFlamePushButtonMenu
-from filter_selection_window_mixin import WindowMixin
+from filter_selection_pyflame_window_mixin import WindowMixin
 
 
 class WindowMain(WindowMixin, QtWidgets.QWidget):
@@ -83,22 +83,32 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['filter_field'] = PyFlamePushButtonMenu(
-            '',
-            [],
-            menu_width=170,
-            menu_action=self.signal_filter_field.emit,
-        )
-        self._buttons['filter_mode'] = PyFlamePushButtonMenu(
-            '',
-            [],
-            menu_width=130,
-            menu_action=self.signal_filter_mode.emit,
-        )
-        self._buttons['ok'] = PyFlameButton(
-            'Ok', self.signal_ok.emit, button_color='blue')
-        self._buttons['cancel'] = PyFlameButton(
-            'Cancel', self.signal_cancel.emit)
+        self._buttons['filter_field'] = PyFlamePushButtonMenu(menu_width=170)
+        self._buttons['filter_field'].selected_option.connect(
+            self._on_filter_field_selected)
+        self._buttons['filter_mode'] = PyFlamePushButtonMenu(menu_width=130)
+        self._buttons['filter_mode'].selected_option.connect(
+            self._on_filter_mode_selected)
+        self._buttons['ok'] = PyFlameButton('Ok', button_color='blue')
+        self._buttons['ok'].clicked.connect(self._on_ok_clicked)
+        self._buttons['cancel'] = PyFlameButton('Cancel')
+        self._buttons['cancel'].clicked.connect(self._on_cancel_clicked)
+
+    def _on_filter_field_selected(self, _option: str) -> None:
+        """Emit signal_filter_field; ignore the option the menu emits."""
+        self.signal_filter_field.emit()
+
+    def _on_filter_mode_selected(self, _option: str) -> None:
+        """Emit signal_filter_mode; ignore the option the menu emits."""
+        self.signal_filter_mode.emit()
+
+    def _on_ok_clicked(self) -> None:
+        """Emit signal_ok; ignore the checked state clicked emits."""
+        self.signal_ok.emit()
+
+    def _on_cancel_clicked(self) -> None:
+        """Emit signal_cancel; ignore the checked state clicked emits."""
+        self.signal_cancel.emit()
 
     def _init_shortcuts(self) -> None:
         """Initialize the keyboard shortcuts."""
