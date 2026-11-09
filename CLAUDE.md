@@ -51,8 +51,8 @@ Flame loads every `filter_selection*.py` from one folder.
 ## Leave as is
 
 - The `filter_selection.py` module docstring is a fixed Flame script header
-  and fails D205/D212/D415 (it has no `# noqa`, as in cleanup-name). Don't
-  reformat it.
+  and fails D205/D212/D415, so it closes with `# noqa: D205, D212, D415`.
+  Don't reformat it.
 - The version appears in that header, in `VERSION_INFO` and in
   `pyproject.toml`; the header and `VERSION_INFO` are both required. Bump all
   three together, along with `Update Date`. `tests/test_version.py` checks
