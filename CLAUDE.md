@@ -25,12 +25,15 @@ Flame loads every `filter_selection*.py` from one folder.
   maps each filter mode label in the window to the test it runs on a name.
 - Windows: `_window_main` (`WindowMain`). It emits Qt signals; the controller
   connects them and pushes data in through properties.
-- Widgets: `_pyflame_button`, `_pyflame_colors`, `_pyflame_label`,
-  `_pyflame_line_edit`, `_pyflame_list_widget`, `_pyflame_push_button_menu`
-  plus `_window_mixin` are copies of the pyflame-lib-knhn library
+- Widgets: `_pyflame_button`, `_pyflame_colors`, `_pyflame_line_edit`,
+  `_pyflame_list_widget`, `_pyflame_push_button_menu` plus
+  `_pyflame_window_mixin` are copies of the pyflame-lib-knhn library
   (`../pyflame-lib-knhn/`), with only their imports renamed
-  (`pyflame_window_mixin` → `_window_mixin`, `pyflame_*` → `_pyflame_*`).
-  Fix them there first, then copy across.
+  (`pyflame_*` → `filter_selection_pyflame_*`).
+  Fix them there first, then copy across. The v3 library has no button
+  callbacks or `menu_action`: `WindowMain` connects `clicked` and
+  `selected_option` to small methods that emit its own signals. The Flame
+  parent window comes from `WindowMain.get_flame_parent()`.
 - Library copies come from the library's `master` branch. To check one,
   apply the same import renames to the library file and `diff` it against
   the copy; only an empty diff means it is current.
