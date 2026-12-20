@@ -186,7 +186,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find(self) -> str:
-        """Get or set the text in the find field."""
+        """The text in the find field. Can be set."""
         return self._line_edits['find'].text()
 
     @find.setter
@@ -195,7 +195,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_field(self) -> str:
-        """Get or set the currently selected filter field."""
+        """The currently selected filter field. Can be set."""
         return self._buttons['filter_field'].text()
 
     @filter_field.setter
@@ -204,7 +204,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_fields(self) -> list[str]:
-        """Get or set the filter fields offered in the dropdown menu."""
+        """The filter fields offered in the dropdown menu. Can be set."""
         return self._buttons['filter_field'].menu_options
 
     @filter_fields.setter
@@ -213,7 +213,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_mode(self) -> str:
-        """Get or set the currently selected filter mode."""
+        """The currently selected filter mode. Can be set."""
         return self._buttons['filter_mode'].text()
 
     @filter_mode.setter
@@ -222,7 +222,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_modes(self) -> list[str]:
-        """Get or set the filter modes offered in the dropdown menu."""
+        """The filter modes offered in the dropdown menu. Can be set."""
         return self._buttons['filter_mode'].menu_options
 
     @filter_modes.setter
@@ -238,7 +238,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def names(self) -> list[str]:
-        """Get or set the names in the list, hidden or not.
+        """The names in the list, hidden or not. Can be set.
 
         The setter replaces the list contents and sorts them.  The getter
         returns the names in the sorted order shown on screen, which is the
@@ -254,7 +254,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def rows_hidden(self) -> list[bool]:
-        """Get or set which rows of the list are hidden.
+        """The rows of the list that are hidden. Can be set.
 
         One bool per row, aligned with names.  True hides the row.
         """
@@ -267,5 +267,5 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def names_visible(self) -> list[str]:
-        """Get the names of the rows that are not hidden."""
+        """The names of the rows that are not hidden."""
         return [item.text() for item in self._items() if not item.isHidden()]
